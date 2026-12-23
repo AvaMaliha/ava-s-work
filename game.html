@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Play Game</title>
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>Your Guess</h1>
+    <div>
+      <input type="number" id="guessInput" min="1" max="50" placeholder="1-50" />
+      <button id="guessBtn" onclick="checkGuess()">Guess</button>
+    </div>
+
+    <p id="message">Pick a number between 1 and 50.</p>
+
+    <div class="stats">
+      Tries: <span id="tries">0</span> / <span id="maxTries">8</span>
+    </div>
+
+    <p id="history">Previous guesses: none</p>
+
+    <div>
+      <a href="game.html" id="retryBtn" class="btn" style="display: none;">Try Again</a>
+      <a href="homepage.html" class="btn btn-secondary">Back to Home</a>
+    </div>
+  </div>
+
+  <script>
+    const secret = Math.floor(Math.random() * 50) + 1;
+    const maxTries = 8;
+    let tries = 0;
+    let guesses = [];
+
+    function checkGuess() {
+      const input = document.getElementById("guessInput");
+      const message = document.getElementById("message");
+      const guess = Number(input.value);
+
+      if (!guess || guess < 1 || guess > 50) {
+        message.textContent = "Please enter a valid number (1–50).";
+        message.className = "";
+        return;
+      }
+
+      tries = tries + 1;
+      document.getElementById("tries").textContent = tries;
+
+      if (guess === secret) {
+        localStorage.setItem("lastTries", tries);
+        window.location.href = "result.html";
+        return;
+      }
+
+      const direction = guess < secret ? "Too low" : "Too high";
+      const diff = Math.abs(secret - guess);
+      let temp = "Cold";
+      let tempClass = "cold";
+
+      if (diff <= 5) {
+        temp = "Burning hot!";
+        tempClass = "hot";
+      } else if (diff <= 12) {
+        temp = "Warm!";
+        tempClass = "warm";
+      }
+
+      guesses.push(guess + (guess < secret ? "↑" : "↓"));
+      document.getElementById("history").textContent =
+        "Previous guesses: " + guesses.join(", ");
+
+      if (tries >= maxTries) {
+        message.textContent = "Game Over! The number was " + secret + ".";
+        message.className = "hot";
+        input.disabled = true;
+        document.getElementById("guessBtn").style.display = "none";
+        document.getElementById("retryBtn").style.display = "inline-block";
+      } else {
+        message.textContent = direction + " — " + temp;
+        message.className = tempClass;
+      }
+
+      input.value = "";
+      input.focus();
+    }
+  </script>
+</body>
+</html>

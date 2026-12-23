@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Result</title>
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>You Got It!</h1>
+    <p id="summary">Loading result...</p>
+    <div class="stats">
+      Best Score: <strong id="bestScore">-</strong> tries
+    </div>
+    <p id="rank"></p>
+    <div>
+      <a href="game.html" class="btn">Play Again</a>
+      <a href="homepage.html" class="btn btn-secondary">Home</a>
+    </div>
+  </div>
+
+  <script>
+    const tries = Number(localStorage.getItem("lastTries")) || 0;
+    const savedBest = Number(localStorage.getItem("bestTries"));
+
+    let best = savedBest;
+    if (tries > 0 && (!savedBest || tries < savedBest)) {
+      best = tries;
+      localStorage.setItem("bestTries", best);
+    }
+
+    document.getElementById("summary").textContent =
+      "You guessed the number in " + tries + (tries === 1 ? " try!" : " tries!");
+    document.getElementById("bestScore").textContent = best || "?";
+
+    const rank = document.getElementById("rank");
+    if (tries <= 3) {
+      rank.textContent = "Rank: Mind Reader";
+    } else if (tries <= 6) {
+      rank.textContent = "Rank: Sharp Guesser";
+    } else {
+      rank.textContent = "Rank: Close Call!";
+    }
+  </script>
+</body>
+</html>
